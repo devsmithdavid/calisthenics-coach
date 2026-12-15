@@ -157,7 +157,7 @@ export default function Workout() {
   // ─── 완료 화면 ───
   if (saved) {
     return (
-      <Box sx={{ p: 2, pt: 'calc(24px + env(safe-area-inset-top))', pb: 'calc(16px + var(--bottom-inset))', textAlign: 'center' }}>
+      <Box sx={{ p: 2, pt: 'calc(24px + env(safe-area-inset-top))', textAlign: 'center' }}>
         <TrophyIcon color="primary" sx={{ fontSize: 72 }} />
         <Typography variant="h4" gutterBottom>
           운동 완료!
@@ -207,7 +207,7 @@ export default function Workout() {
   }
 
   return (
-    <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', pb: 'var(--bottom-inset)' }}>
+    <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" sx={{ alignItems: 'center', px: 1, pt: 'calc(8px + env(safe-area-inset-top))' }}>
         <IconButton onClick={() => setQuit(true)} aria-label="운동 끝내기">
           <CloseIcon />

@@ -265,7 +265,7 @@ export default function Onboarding() {
         )}
       </Box>
 
-      <Stack direction="row" spacing={1} sx={{ pt: 3, pb: 'var(--bottom-inset)' }}>
+      <Stack direction="row" spacing={1} sx={{ pt: 3, pb: 'env(safe-area-inset-bottom)' }}>
         {step > 0 && (
           <Button size="large" onClick={() => setStep(step - 1)}>
             이전
