@@ -89,7 +89,7 @@ export default function Coach() {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh - 80px - env(safe-area-inset-bottom))' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh - 80px - var(--bottom-inset))' }}>
       <PageHeader
         title="AI 코치"
         settings
@@ -126,7 +126,7 @@ export default function Coach() {
         {error && <Alert severity="error">{error}</Alert>}
         <div ref={bottom} />
       </Stack>
-      <Stack direction="row" spacing={1} sx={{ position: 'sticky', bottom: 'calc(80px + env(safe-area-inset-bottom))', p: 1.5, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider' }}>
+      <Stack direction="row" spacing={1} sx={{ position: 'sticky', bottom: 'calc(80px + var(--bottom-inset))', p: 1.5, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider' }}>
         <TextField
           fullWidth
           size="small"

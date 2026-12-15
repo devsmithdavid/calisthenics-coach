@@ -1,3 +1,4 @@
 html, body, #root { margin: 0; min-height: 100%; }
 body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
 * { box-sizing: border-box; }
+:root { --nl-badge: 0px; --bottom-inset: calc(env(safe-area-inset-bottom) + var(--nl-badge)); }

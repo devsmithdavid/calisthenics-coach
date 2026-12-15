@@ -6,6 +6,9 @@ import { HashRouter } from 'react-router-dom';
 import { theme } from './theme';
 import App from './App';
 import './index.css';
+import { watchHostBadge } from './lib/badgeSpace';
+
+watchHostBadge();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
