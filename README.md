@@ -27,7 +27,7 @@ npm run preview  # 빌드 결과 미리보기
 
 ## 배포
 
-`main`에 푸시하면 GitHub Actions가 GitHub Pages로 배포합니다(저장소 Settings → Pages → Source를 "GitHub Actions"로 설정). 비공개 저장소에서 Pages를 쓰려면 GitHub Pro가 필요하니, 무료로 쓰려면 저장소를 공개로 바꾸거나 Vercel/Netlify/Cloudflare Pages에 연결하세요. 빌드 결과는 상대 경로(`base: './'`)라 어느 경로에 올려도 동작합니다.
+`main`에 푸시하면 GitHub Actions가 빌드해서 `gh-pages` 브랜치에 올리고, GitHub Pages(Source: Deploy from a branch → gh-pages / root)가 https://devsmithdavid.github.io/calisthenics-coach/ 로 서빙합니다. 빌드 결과는 상대 경로(`base: './'`)와 해시 라우팅을 써서 어느 경로에 올려도 동작합니다.
 
 ## 휴대폰에 설치
 
