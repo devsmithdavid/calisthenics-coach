@@ -87,6 +87,8 @@ export const theme = createTheme({
     MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': focusRing } } },
     MuiButton: { styleOverrides: { root: { borderRadius: 999, paddingInline: 20, minHeight: 48 } }, defaultProps: { disableElevation: true } },
     MuiIconButton: { styleOverrides: { root: { minWidth: 48, minHeight: 48 } } },
+    MuiCheckbox: { styleOverrides: { root: { padding: 12 } } },
+    MuiFormControlLabel: { styleOverrides: { root: { minHeight: 48 } } },
     MuiToggleButton: { styleOverrides: { root: { minHeight: 48, minWidth: 48 } } },
     MuiCard: { defaultProps: { variant: 'outlined' }, styleOverrides: { root: { borderRadius: 16 } } },
     MuiChip: { styleOverrides: { root: { borderRadius: 8 } } },

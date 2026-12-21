@@ -75,7 +75,7 @@ export default function History() {
         <Card>
           <CardContent>
             <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>단계 변화</Typography>
-            <Stack direction="row" spacing={1} sx={{ mb: 1.5, overflowX: 'auto', pb: 0.5 }}>
+            <Stack direction="row" spacing={1} sx={{ mb: 1, mx: -0.75, p: 0.75, overflowX: 'auto' }}>
               {PROGRESSIONS.map((p) => (
                 <Chip key={p.id} label={p.short} color={prog === p.id ? 'primary' : 'default'} variant={prog === p.id ? 'filled' : 'outlined'} aria-pressed={prog === p.id} onClick={() => setProg(p.id)} sx={{ height: 48, flexShrink: 0, borderRadius: '24px', px: 0.5 }} />
               ))}
