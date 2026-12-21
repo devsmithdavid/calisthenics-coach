@@ -4,7 +4,7 @@ import DownIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import { PROGRESSIONS } from '../data/exercises';
-import { availableExercises, currentExercise, DAY_LABELS, nextAvailable, planSession, prevAvailable, targetLabel } from '../lib/program';
+import { availableExercises, currentExercise, DAY_LABELS, DAY_ORDER, nextAvailable, planSession, prevAvailable, targetLabel } from '../lib/program';
 import { setLevel, setState, useAppState, type Goal } from '../lib/store';
 
 const GOAL_LABEL: Record<Goal, string> = { strength: '근력', muscle: '근육', skill: '기술', fitness: '기초 체력' };
@@ -23,7 +23,7 @@ export default function Program() {
           <CardContent>
             <Typography sx={{ fontWeight: 700, mb: 1.5 }}>일정</Typography>
             <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
-              {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+              {DAY_ORDER.map((d) => {
                 const on = profile.trainingDays.includes(d);
                 return (
                   <Chip

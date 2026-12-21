@@ -121,9 +121,7 @@ function ValueStepper({ value, setValue, caption }: { value: number; setValue: D
         <Typography variant="h1" sx={{ fontWeight: 700, lineHeight: 1 }}>
           {value}
         </Typography>
-        <Typography color="text.secondary">
-          {caption}
-        </Typography>
+        <Typography color="text.secondary">{caption}</Typography>
       </Box>
       <IconButton size="large" onClick={() => setValue((v) => v + 1)} sx={{ bgcolor: 'action.selected', width: 64, height: 64 }} aria-label="늘리기">
         <AddIcon fontSize="large" />

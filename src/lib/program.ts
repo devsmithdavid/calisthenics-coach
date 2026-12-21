@@ -2,6 +2,8 @@ import { EXERCISES, progressionExercises, type Exercise, type ProgressionId } fr
 import type { AppState, LevelChange, LevelState, Profile, SessionEntry } from './store';
 
 export const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+/** 요일을 고르는 화면의 순서. 월요일부터 (0=일 ... 6=토) */
+export const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 export function isAvailable(ex: Exercise, profile: Profile | null) {
   if (ex.equipment === 'none') return true;

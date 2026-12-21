@@ -3,7 +3,7 @@ import { Box, Button, Card, CardActionArea, Chip, LinearProgress, Stack, ToggleB
 import CheckIcon from '@mui/icons-material/CheckCircleRounded';
 import { useNavigate } from 'react-router-dom';
 import { PROGRESSIONS } from '../data/exercises';
-import { currentExercise, DAY_LABELS, DEFAULT_DAYS, levelsFromQuiz, targetLabel, type QuizAnswers } from '../lib/program';
+import { currentExercise, DAY_LABELS, DAY_ORDER, DEFAULT_DAYS, levelsFromQuiz, targetLabel, type QuizAnswers } from '../lib/program';
 import { setState, type Goal, type Profile } from '../lib/store';
 
 type Opt<T> = { value: T; label: string; sub?: string };
@@ -39,9 +39,6 @@ const GOALS: Opt<Goal>[] = [
   { value: 'skill', label: '기술 배우기', sub: '물구나무, L-싯 같은 기술에 관심 있어요' },
   { value: 'fitness', label: '기초 체력', sub: '꾸준히 건강하게 운동하고 싶어요' },
 ];
-
-// 월요일부터 보여 준다 (0=일 ... 6=토)
-const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const PUSHUP_OPTIONS: Opt<QuizAnswers['pushups']>[] = [
   { value: '0', label: '아직 못 해요' },
