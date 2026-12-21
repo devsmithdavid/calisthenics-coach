@@ -37,7 +37,7 @@ export default function RestView({ a, setA }: { a: ActiveWorkout; setA: UpdateWo
           바로 시작
         </Button>
       </Stack>
-      <Card sx={{ width: '100%' }}>
+      <Card sx={{ width: '100%', border: 'none', bgcolor: 'surfaceContainer' }}>
         <CardContent>
           <Typography variant="overline" color="text.secondary">
             다음

@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Box, Card, CardContent, Chip, IconButton, Menu, MenuItem, Stack, Typography } from '@mui/material';
-import { useColorScheme } from '@mui/material/styles';
 import MoreIcon from '@mui/icons-material/MoreVertRounded';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import PageHeader from '../components/PageHeader';
@@ -8,17 +7,17 @@ import { byId, PROGRESSIONS, progressionExercises, type ProgressionId } from '..
 import { dayKey, formatDuration, startOfWeek, unitLabel } from '../lib/program';
 import { setState, useAppState } from '../lib/store';
 
-function useChartColors() {
-  const { mode, systemMode } = useColorScheme();
-  const dark = (mode === 'system' ? systemMode : mode) === 'dark';
-  return dark
-    ? { mark: '#53DBC9', grid: '#2B3331', axis: '#BEC9C6', surface: '#1A2120', text: '#DDE4E1' }
-    : { mark: '#006A60', grid: '#E3ECE9', axis: '#3F4947', surface: '#FFFFFF', text: '#161D1C' };
-}
+// 테마 CSS 변수를 그대로 써서 밝은/어두운 테마를 따라간다.
+const c = {
+  mark: 'var(--mui-palette-primary-main)',
+  grid: 'var(--mui-palette-divider)',
+  axis: 'var(--mui-palette-text-secondary)',
+  surface: 'var(--mui-palette-background-paper)',
+  text: 'var(--mui-palette-text-primary)',
+};
 
 export default function History() {
   const s = useAppState();
-  const c = useChartColors();
   const [prog, setProg] = useState<ProgressionId>('push');
   const [menu, setMenu] = useState<{ el: HTMLElement; id: string } | null>(null);
 
@@ -55,7 +54,7 @@ export default function History() {
       <Stack spacing={2} sx={{ px: 2, pb: 2 }}>
         <Card>
           <CardContent>
-            <Typography sx={{ fontWeight: 700 }}>주간 운동 횟수</Typography>
+            <Typography variant="subtitle1" component="h2">주간 운동 횟수</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               최근 8주 · 목표 주 {s.profile?.trainingDays.length ?? 3}회
             </Typography>
@@ -63,8 +62,8 @@ export default function History() {
               <ResponsiveContainer>
                 <BarChart data={weekly} margin={{ top: 8, right: 4, left: -28, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke={c.grid} />
-                  <XAxis dataKey="week" tick={{ fill: c.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: c.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="week" tick={{ fill: c.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fill: c.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: c.grid, opacity: 0.5 }} contentStyle={tooltipStyle} formatter={(v) => [`${v}회`, '운동']} labelFormatter={(l) => `${l} 주`} />
                   <Bar dataKey="n" fill={c.mark} radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>
@@ -75,10 +74,10 @@ export default function History() {
 
         <Card>
           <CardContent>
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>단계 변화</Typography>
+            <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>단계 변화</Typography>
             <Stack direction="row" spacing={1} sx={{ mb: 1.5, overflowX: 'auto', pb: 0.5 }}>
               {PROGRESSIONS.map((p) => (
-                <Chip key={p.id} label={p.short} color={prog === p.id ? 'primary' : 'default'} variant={prog === p.id ? 'filled' : 'outlined'} onClick={() => setProg(p.id)} />
+                <Chip key={p.id} label={p.short} color={prog === p.id ? 'primary' : 'default'} variant={prog === p.id ? 'filled' : 'outlined'} aria-pressed={prog === p.id} onClick={() => setProg(p.id)} sx={{ height: 48, flexShrink: 0, borderRadius: '24px', px: 0.5 }} />
               ))}
             </Stack>
             {levelSeries.length < 2 ? (
@@ -90,8 +89,8 @@ export default function History() {
                 <ResponsiveContainer>
                   <LineChart data={levelSeries} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke={c.grid} />
-                    <XAxis dataKey="date" tick={{ fill: c.axis, fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={16} />
-                    <YAxis domain={[1, maxLevel]} allowDecimals={false} tick={{ fill: c.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="date" tick={{ fill: c.axis, fontSize: 12 }} axisLine={false} tickLine={false} minTickGap={16} />
+                    <YAxis domain={[1, maxLevel]} allowDecimals={false} tick={{ fill: c.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(v, _n, item) => [`Lv.${v} ${(item.payload as { name: string }).name}`, '']} separator="" />
                     <Line type="stepAfter" dataKey="level" stroke={c.mark} strokeWidth={2} dot={{ r: 4, fill: c.mark, stroke: c.surface, strokeWidth: 2 }} activeDot={{ r: 6 }} />
                   </LineChart>
@@ -101,7 +100,7 @@ export default function History() {
           </CardContent>
         </Card>
 
-        <Typography sx={{ fontWeight: 700, px: 0.5 }}>지난 운동</Typography>
+        <Typography variant="h6" component="h2" sx={{ px: 0.5, pt: 1 }}>지난 운동</Typography>
         {s.history.length === 0 && (
           <Typography color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
             아직 기록이 없어요. 첫 운동을 시작해 보세요!
@@ -122,7 +121,7 @@ export default function History() {
                       {h.feeling ? ` · ${['', '힘들었어요', '적당했어요', '쉬웠어요'][h.feeling]}` : ''}
                     </Typography>
                   </Box>
-                  <IconButton size="small" onClick={(e) => setMenu({ el: e.currentTarget, id: h.id })} aria-label="더보기">
+                  <IconButton edge="end" onClick={(e) => setMenu({ el: e.currentTarget, id: h.id })} aria-label="더보기">
                     <MoreIcon />
                   </IconButton>
                 </Stack>

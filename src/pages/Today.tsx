@@ -35,9 +35,9 @@ export default function Today() {
     <Box>
       <PageHeader title={`${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_LABELS[now.getDay()]}요일`} settings />
       <Stack spacing={2} sx={{ px: 2 }}>
-        <Card sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', border: 'none' }}>
-          <CardContent>
-            <Typography variant="overline" sx={{ opacity: 0.85 }}>
+        <Card sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', border: 'none', borderRadius: '28px' }}>
+          <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
+            <Typography variant="overline">
               {doneToday ? '오늘 운동 완료' : isTrainingDay ? '오늘의 운동' : '오늘은 휴식일'}
             </Typography>
             <Typography variant="h5" sx={{ mb: 1 }}>
@@ -46,7 +46,7 @@ export default function Today() {
             {!doneToday && (
               <Stack spacing={0.5} sx={{ mb: 2 }}>
                 {plan.map((p) => (
-                  <Typography key={p.exercise.id} variant="body2" sx={{ opacity: 0.95 }}>
+                  <Typography key={p.exercise.id} variant="body2">
                     {p.exercise.name} · {p.sets}세트 × {targetLabel(p.exercise)}
                   </Typography>
                 ))}
@@ -64,10 +64,10 @@ export default function Today() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card sx={{ borderColor: 'transparent', bgcolor: 'surfaceContainerLow' }}>
           <CardContent>
             <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-              <Typography sx={{ fontWeight: 600 }}>이번 주</Typography>
+              <Typography variant="subtitle1" component="h2">이번 주</Typography>
               <Chip size="small" icon={<FireIcon />} label={streak > 0 ? `${streak}주 연속 달성` : `${thisWeekCount}/${profile.trainingDays.length}회`} color={streak > 0 ? 'primary' : 'default'} />
             </Stack>
             <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
@@ -104,10 +104,10 @@ export default function Today() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card sx={{ borderColor: 'transparent', bgcolor: 'surfaceContainerLow' }}>
           <CardContent>
-            <Typography sx={{ fontWeight: 600, mb: 1 }}>지금 단계</Typography>
-            <Stack spacing={1}>
+            <Typography variant="subtitle1" component="h2" sx={{ mb: 1.5 }}>지금 단계</Typography>
+            <Stack spacing={1.5}>
               {PROGRESSIONS.map((p) => {
                 const lvl = s.levels[p.id].level;
                 return (

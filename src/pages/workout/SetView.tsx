@@ -61,7 +61,7 @@ export default function SetView({ a, onDone, onInfo }: { a: ActiveWorkout; onDon
         세트 {a.setIdx + 1}/{sets} · 목표 {targetLabel(ex)}
         {prev ? ` · 지난번 ${prev.join('/')}${unit}` : ''}
       </Typography>
-      <Card sx={{ bgcolor: 'action.hover', border: 'none' }}>
+      <Card sx={{ bgcolor: 'surfaceContainer', border: 'none' }}>
         <CardContent>
           <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2.5 }}>
             {ex.cues.map((c) => (
@@ -114,16 +114,16 @@ export default function SetView({ a, onDone, onInfo }: { a: ActiveWorkout; onDon
 function ValueStepper({ value, setValue, caption }: { value: number; setValue: Dispatch<SetStateAction<number>>; caption: string }) {
   return (
     <Stack direction="row" sx={{ alignItems: 'center' }} spacing={3}>
-      <IconButton size="large" onClick={() => setValue((v) => Math.max(0, v - 1))} sx={{ bgcolor: 'action.selected', width: 64, height: 64 }} aria-label="줄이기">
+      <IconButton size="large" onClick={() => setValue((v) => Math.max(0, v - 1))} sx={{ bgcolor: 'secondaryContainer', color: 'onSecondaryContainer', width: 64, height: 64 }} aria-label="줄이기">
         <RemoveIcon fontSize="large" />
       </IconButton>
       <Box sx={{ textAlign: 'center', minWidth: 110 }}>
-        <Typography variant="h1" sx={{ fontWeight: 700, lineHeight: 1 }}>
+        <Typography variant="h1" sx={{ fontSize: '5rem', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
           {value}
         </Typography>
         <Typography color="text.secondary">{caption}</Typography>
       </Box>
-      <IconButton size="large" onClick={() => setValue((v) => v + 1)} sx={{ bgcolor: 'action.selected', width: 64, height: 64 }} aria-label="늘리기">
+      <IconButton size="large" onClick={() => setValue((v) => v + 1)} sx={{ bgcolor: 'secondaryContainer', color: 'onSecondaryContainer', width: 64, height: 64 }} aria-label="늘리기">
         <AddIcon fontSize="large" />
       </IconButton>
     </Stack>
