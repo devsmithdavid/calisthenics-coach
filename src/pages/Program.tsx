@@ -22,7 +22,7 @@ export default function Program() {
         <Card>
           <CardContent>
             <Typography sx={{ fontWeight: 700, mb: 1.5 }}>일정</Typography>
-            <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2 }}>
+            <Stack direction="row" sx={{ gap: 0.5, mb: 2 }}>
               {DAY_ORDER.map((d) => {
                 const on = profile.trainingDays.includes(d);
                 return (

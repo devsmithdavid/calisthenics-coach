@@ -123,7 +123,7 @@ export default function Today() {
                 );
               })}
             </Stack>
-            <Button sx={{ mt: 1 }} onClick={() => nav('/program')}>
+            <Button sx={{ mt: 1, ml: -2.5 }} onClick={() => nav('/program')}>
               프로그램 전체 보기
             </Button>
           </CardContent>
