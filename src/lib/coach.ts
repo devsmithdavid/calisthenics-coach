@@ -1,15 +1,20 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { EXERCISES, PROGRESSIONS, type ProgressionId } from '../data/exercises';
-import { currentExercise, DAY_LABELS, isAvailable } from './program';
-import { getState, setState, type CoachMessage } from './store';
+import { EXERCISES, PROGRESSIONS, type Exercise } from '../data/exercises';
+import { currentExercise, DAY_LABELS, isAvailable, unitLabel } from './program';
+import { getState, setLevel, setState, type CoachMessage, type Profile } from './store';
 
 type Msg = Anthropic.Beta.BetaMessageParam;
 
+function catalogLine(e: Exercise) {
+  const style = e.kind === 'hold' ? '버티기' : '반복';
+  const target = `${e.range[0]}-${e.range[1]}${unitLabel(e.kind)}${e.perSide ? ' 각 쪽' : ''}`;
+  return `  ${e.level}. ${e.name} (${e.nameEn}) - ${style} ${target}, 장비: ${e.equipment}`;
+}
 
 const CATALOG = PROGRESSIONS.map((p) => {
   const list = EXERCISES.filter((e) => e.progression === p.id)
     .sort((a, b) => a.level - b.level)
-    .map((e) => `  ${e.level}. ${e.name} (${e.nameEn}) - ${e.kind === 'hold' ? '버티기' : '반복'} ${e.range[0]}-${e.range[1]}${e.kind === 'hold' ? '초' : '회'}${e.perSide ? ' 각 쪽' : ''}, 장비: ${e.equipment}`)
+    .map(catalogLine)
     .join('\n');
   return `[${p.id}] ${p.name}\n${list}`;
 }).join('\n\n');
@@ -73,6 +78,8 @@ export interface CoachAction {
   label: string;
 }
 
+const FEELING_LABELS = { 1: '힘듦', 2: '적당', 3: '쉬움' } as const;
+
 function trainingData() {
   const s = getState();
   const levels = Object.fromEntries(
@@ -85,7 +92,7 @@ function trainingData() {
     date: h.date.slice(0, 10),
     template: h.template,
     minutes: Math.round(h.durationSec / 60),
-    feeling: h.feeling === 1 ? '힘듦' : h.feeling === 3 ? '쉬움' : h.feeling === 2 ? '적당' : undefined,
+    feeling: h.feeling && FEELING_LABELS[h.feeling],
     entries: h.entries.map((e) => ({ exercise: EXERCISES.find((x) => x.id === e.exerciseId)?.name, kind: e.kind, sets: e.sets })),
     levelChanges: h.levelChanges,
   }));
@@ -102,43 +109,67 @@ function trainingData() {
   };
 }
 
-function runTool(name: string, input: unknown): { result: string; action?: CoachAction; isError?: boolean } {
+interface ToolOutcome {
+  result: string;
+  action?: CoachAction;
+  isError?: boolean;
+}
+
+const toolError = (result: string): ToolOutcome => ({ result, isError: true });
+
+function setProgressionLevel(input: Record<string, unknown>): ToolOutcome {
   const s = getState();
-  const inp = (input ?? {}) as Record<string, unknown>;
-  if (name === 'get_training_data') return { result: JSON.stringify(trainingData()) };
+  const { level } = input;
+  const progression = PROGRESSIONS.find((x) => x.id === input.progression);
+  if (!progression || typeof level !== 'number') return toolError('잘못된 입력입니다.');
+  const p = progression.id;
+  const ex = EXERCISES.find((e) => e.progression === p && e.level === level);
+  if (!ex) return toolError(`${p}에 레벨 ${level}이 없습니다.`);
+  if (!isAvailable(ex, s.profile)) return toolError(`${ex.name}은(는) 사용자에게 없는 장비(${ex.equipment})가 필요합니다.`);
 
-  if (name === 'set_progression_level') {
-    const p = inp.progression as ProgressionId;
-    const level = inp.level;
-    if (!PROGRESSIONS.some((x) => x.id === p) || typeof level !== 'number') return { result: '잘못된 입력입니다.', isError: true };
-    const ex = EXERCISES.find((e) => e.progression === p && e.level === level);
-    if (!ex) return { result: `${p}에 레벨 ${level}이 없습니다.`, isError: true };
-    if (!isAvailable(ex, s.profile)) return { result: `${ex.name}은(는) 사용자에게 없는 장비(${ex.equipment})가 필요합니다.`, isError: true };
-    const from = s.levels[p].level;
-    setState({ levels: { ...s.levels, [p]: { level, failStreak: 0 } } });
-    return { result: `완료: ${p} 레벨 ${from} → ${level} (${ex.name})`, action: { label: `${PROGRESSIONS.find((x) => x.id === p)!.short}: ${ex.name}(으)로 변경` } };
-  }
+  const from = s.levels[p].level;
+  setLevel(p, level);
+  return { result: `완료: ${p} 레벨 ${from} → ${level} (${ex.name})`, action: { label: `${progression.short}: ${ex.name}(으)로 변경` } };
+}
 
-  if (name === 'update_schedule') {
-    const days = inp.training_days;
-    const mins = inp.session_minutes;
-    if (!Array.isArray(days) || !days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) || ![20, 30, 45].includes(mins as number))
-      return { result: '잘못된 입력입니다.', isError: true };
-    if (!s.profile) return { result: '프로필이 없습니다.', isError: true };
-    const uniq = [...new Set(days as number[])].sort();
-    setState({ profile: { ...s.profile, trainingDays: uniq, sessionMinutes: mins as 20 | 30 | 45 } });
-    return {
-      result: '완료',
-      action: { label: `일정 변경: ${uniq.map((d) => DAY_LABELS[d]).join('·')}, ${mins}분` },
-    };
+const isTrainingDays = (v: unknown): v is number[] => Array.isArray(v) && v.every((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+const isSessionMinutes = (v: unknown): v is Profile['sessionMinutes'] => v === 20 || v === 30 || v === 45;
+
+function updateSchedule(input: Record<string, unknown>): ToolOutcome {
+  const { profile } = getState();
+  const { training_days: days, session_minutes: minutes } = input;
+  if (!isTrainingDays(days) || !isSessionMinutes(minutes)) return toolError('잘못된 입력입니다.');
+  if (!profile) return toolError('프로필이 없습니다.');
+
+  const trainingDays = [...new Set(days)].sort();
+  setState({ profile: { ...profile, trainingDays, sessionMinutes: minutes } });
+  return {
+    result: '완료',
+    action: { label: `일정 변경: ${trainingDays.map((d) => DAY_LABELS[d]).join('·')}, ${minutes}분` },
+  };
+}
+
+function runTool(name: string, input: unknown): ToolOutcome {
+  const args = (input ?? {}) as Record<string, unknown>;
+  switch (name) {
+    case 'get_training_data':
+      return { result: JSON.stringify(trainingData()) };
+    case 'set_progression_level':
+      return setProgressionLevel(args);
+    case 'update_schedule':
+      return updateSchedule(args);
+    default:
+      return toolError(`알 수 없는 도구: ${name}`);
   }
-  return { result: `알 수 없는 도구: ${name}`, isError: true };
 }
 
 export interface SendCallbacks {
   onText: (fullText: string) => void;
   onAction: (a: CoachAction) => void;
 }
+
+/** 한 번 물었을 때 모델을 부르는 최대 횟수 */
+const MAX_TURNS = 8;
 
 /** 사용자 메시지를 보내고, 도구 호출이 끝날 때까지 반복합니다. 대화 기록은 저장소에 append-only로 쌓습니다. */
 export async function sendToCoach(userText: string, cb: SendCallbacks, signal?: AbortSignal) {
@@ -150,7 +181,7 @@ export async function sendToCoach(userText: string, cb: SendCallbacks, signal?: 
   append({ role: 'user', content: userText });
 
   const useFallback = settings.model !== 'claude-haiku-5-5';
-  for (let turn = 0; turn < 8; turn++) {
+  for (let turn = 0; turn < MAX_TURNS; turn++) {
     const messages = getState().coach as Msg[];
     const stream = client.beta.messages.stream(
       {

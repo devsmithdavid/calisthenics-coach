@@ -38,11 +38,10 @@ export function setsFor(profile: Profile | null) {
 }
 
 export function templateProgressions(t: 'A' | 'B', profile: Profile | null): ProgressionId[] {
-  const skill = profile?.goal === 'skill';
   if (t === 'A') return ['push', 'pull', 'legs', 'core'];
-  const b: ProgressionId[] = ['dip', 'pull', 'legs', 'handstand', 'core'];
-  if (profile?.sessionMinutes === 20 && !skill) return ['dip', 'pull', 'legs', 'core'];
-  return b;
+  // 20분 세션은 기술 목표가 아니면 물구나무를 뺀다
+  const skipHandstand = profile?.sessionMinutes === 20 && profile.goal !== 'skill';
+  return skipHandstand ? ['dip', 'pull', 'legs', 'core'] : ['dip', 'pull', 'legs', 'handstand', 'core'];
 }
 
 export interface PlannedExercise {
@@ -65,6 +64,9 @@ export function restFor(ex: Exercise, profile: Profile | null) {
   return ex.restSec;
 }
 
+/** 모든 세트가 최솟값 미만인 세션이 이만큼 이어지면 한 단계 내립니다. */
+const FAILS_TO_LEVEL_DOWN = 2;
+
 /** 세션 결과로 단계를 올리거나 내립니다 (더블 프로그레션). */
 export function evaluateSession(
   entries: SessionEntry[],
@@ -80,27 +82,17 @@ export function evaluateSession(
     const cur = next[en.progression];
     const allTop = en.sets.every((v) => v >= max);
     const allLow = en.sets.every((v) => v < min);
-    if (allTop) {
-      const up = nextAvailable(en.progression, ex.level, profile);
-      if (up) {
-        next[en.progression] = { level: up.level, failStreak: 0 };
-        changes.push({ progression: en.progression, from: ex.level, to: up.level, by: 'auto' });
-        continue;
-      }
-      next[en.progression] = { ...cur, failStreak: 0 };
-    } else if (allLow) {
-      const streak = cur.failStreak + 1;
-      if (streak >= 2) {
-        const down = prevAvailable(en.progression, ex.level, profile);
-        if (down) {
-          next[en.progression] = { level: down.level, failStreak: 0 };
-          changes.push({ progression: en.progression, from: ex.level, to: down.level, by: 'auto' });
-          continue;
-        }
-      }
-      next[en.progression] = { ...cur, failStreak: streak };
+    const failStreak = allLow ? cur.failStreak + 1 : 0;
+
+    let target: Exercise | undefined;
+    if (allTop) target = nextAvailable(en.progression, ex.level, profile);
+    else if (failStreak >= FAILS_TO_LEVEL_DOWN) target = prevAvailable(en.progression, ex.level, profile);
+
+    if (target) {
+      next[en.progression] = { level: target.level, failStreak: 0 };
+      changes.push({ progression: en.progression, from: ex.level, to: target.level, by: 'auto' });
     } else {
-      next[en.progression] = { ...cur, failStreak: 0 };
+      next[en.progression] = { ...cur, failStreak };
     }
   }
   return { levels: next, changes };
@@ -173,7 +165,10 @@ export function formatDuration(sec: number) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+export function unitLabel(kind: Exercise['kind']) {
+  return kind === 'hold' ? '초' : '회';
+}
+
 export function targetLabel(ex: Exercise) {
-  const unit = ex.kind === 'hold' ? '초' : '회';
-  return `${ex.range[0]}–${ex.range[1]}${unit}${ex.perSide ? ' (각 쪽)' : ''}`;
+  return `${ex.range[0]}–${ex.range[1]}${unitLabel(ex.kind)}${ex.perSide ? ' (각 쪽)' : ''}`;
 }
