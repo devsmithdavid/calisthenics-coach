@@ -82,7 +82,7 @@ export default function Workout() {
           <CloseIcon />
         </IconButton>
         <Box sx={{ flex: 1, px: 1 }}>
-          <LinearProgress variant="determinate" value={(doneSets / totalSets) * 100} sx={{ height: 8, borderRadius: 4 }} />
+          <LinearProgress variant="determinate" value={(doneSets / totalSets) * 100} sx={{ height: 8, borderRadius: '4px' }} />
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ px: 1 }}>
           {doneSets}/{totalSets}

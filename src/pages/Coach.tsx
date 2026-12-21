@@ -139,7 +139,7 @@ export default function Coach() {
               void send(input);
             }
           }}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 6 } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '28px' } }}
         />
         {busy ? (
           <IconButton color="primary" onClick={() => abort.current?.abort()} aria-label="멈추기">
@@ -164,7 +164,7 @@ function Bubble({ role, text, dim }: { role: 'user' | 'assistant'; text: string;
         maxWidth: '88%',
         px: 2,
         py: 1.25,
-        borderRadius: 4,
+        borderRadius: '20px',
         borderBottomRightRadius: me ? 6 : 16,
         borderBottomLeftRadius: me ? 16 : 6,
         bgcolor: me ? 'primary.main' : 'action.hover',

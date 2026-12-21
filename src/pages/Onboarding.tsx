@@ -147,7 +147,7 @@ export default function Onboarding() {
 
   return (
     <Box sx={{ p: 2, pt: 'calc(16px + env(safe-area-inset-top))', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <LinearProgress variant="determinate" value={((step + 1) / STEPS.length) * 100} sx={{ borderRadius: 4, height: 6, mb: 3 }} />
+      <LinearProgress variant="determinate" value={((step + 1) / STEPS.length) * 100} sx={{ borderRadius: '3px', height: 6, mb: 3 }} />
 
       <Box sx={{ flex: 1 }}>
         {cur === 'goal' && (
@@ -169,7 +169,7 @@ export default function Onboarding() {
                   color={days.includes(d) ? 'primary' : 'default'}
                   variant={days.includes(d) ? 'filled' : 'outlined'}
                   onClick={() => setDays((xs) => (xs.includes(d) ? xs.filter((x) => x !== d) : [...xs, d]))}
-                  sx={{ width: 44, height: 44, borderRadius: 22, fontSize: 16 }}
+                  sx={{ width: 48, height: 48, borderRadius: '50%', fontSize: 16 }}
                 />
               ))}
             </Stack>

@@ -35,7 +35,7 @@ export default function Program() {
                       const days = on ? profile.trainingDays.filter((x) => x !== d) : [...profile.trainingDays, d];
                       if (days.length > 0) update({ trainingDays: days.sort() });
                     }}
-                    sx={{ width: 40, height: 40, borderRadius: 20 }}
+                    sx={{ height: 48, flex: 1, minWidth: 0, borderRadius: '24px', '& .MuiChip-label': { px: 0 } }}
                   />
                 );
               })}
