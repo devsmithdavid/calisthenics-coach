@@ -5,7 +5,7 @@ import MoreIcon from '@mui/icons-material/MoreVertRounded';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import PageHeader from '../components/PageHeader';
 import { byId, PROGRESSIONS, progressionExercises, type ProgressionId } from '../data/exercises';
-import { dayKey, formatDuration, startOfWeek } from '../lib/program';
+import { dayKey, formatDuration, startOfWeek, unitLabel } from '../lib/program';
 import { setState, useAppState } from '../lib/store';
 
 function useChartColors() {
@@ -131,7 +131,7 @@ export default function History() {
                     <Typography variant="body2">{byId(e.exerciseId)?.name}</Typography>
                     <Typography variant="body2" color="text.secondary">
                       {e.sets.join(' / ')}
-                      {e.kind === 'hold' ? '초' : '회'}
+                      {unitLabel(e.kind)}
                     </Typography>
                   </Stack>
                 ))}

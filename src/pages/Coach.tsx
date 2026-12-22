@@ -117,9 +117,7 @@ export default function Coach() {
         {msgs.map((m, i) => (
           <Bubble key={i} role={m.role} text={m.text} />
         ))}
-        {busy && (
-<Bubble role="assistant" text={live || '생각하는 중…'} dim={!live} />
-        )}
+        {busy && <Bubble role="assistant" text={live || '생각하는 중…'} dim={!live} />}
         {actions.map((a, i) => (
           <Chip key={i} color="primary" label={`✓ ${a.label}`} sx={{ alignSelf: 'flex-start' }} />
         ))}

@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { Box, Button, Card, CardActionArea, Chip, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { useState, type ReactNode } from 'react';
+import { Box, Button, Card, CardActionArea, Chip, LinearProgress, Stack, ToggleButton, ToggleButtonGroup, Typography, type ToggleButtonGroupProps } from '@mui/material';
 import CheckIcon from '@mui/icons-material/CheckCircleRounded';
 import { useNavigate } from 'react-router-dom';
 import { PROGRESSIONS } from '../data/exercises';
-import { currentExercise, DAY_LABELS, DEFAULT_DAYS, levelsFromQuiz, targetLabel, type QuizAnswers } from '../lib/program';
+import { currentExercise, DAY_LABELS, DAY_ORDER, DEFAULT_DAYS, levelsFromQuiz, targetLabel, type QuizAnswers } from '../lib/program';
 import { setState, type Goal, type Profile } from '../lib/store';
 
 type Opt<T> = { value: T; label: string; sub?: string };
@@ -40,6 +40,63 @@ const GOALS: Opt<Goal>[] = [
   { value: 'fitness', label: '기초 체력', sub: '꾸준히 건강하게 운동하고 싶어요' },
 ];
 
+const PUSHUP_OPTIONS: Opt<QuizAnswers['pushups']>[] = [
+  { value: '0', label: '아직 못 해요' },
+  { value: '1-5', label: '1~5개' },
+  { value: '6-15', label: '6~15개' },
+  { value: '16-30', label: '16~30개' },
+  { value: '30+', label: '30개 이상' },
+];
+
+const PULLUP_OPTIONS: Opt<QuizAnswers['pullups']>[] = [
+  { value: '0', label: '아직 못 해요' },
+  { value: '1-3', label: '1~3개' },
+  { value: '4-8', label: '4~8개' },
+  { value: '9+', label: '9개 이상' },
+];
+
+const SQUAT_OPTIONS: Opt<QuizAnswers['squats']>[] = [
+  { value: '<10', label: '10개 미만' },
+  { value: '10-25', label: '10~25개' },
+  { value: '25-50', label: '25~50개' },
+  { value: '50+', label: '50개 이상' },
+];
+
+const PLANK_OPTIONS: Opt<QuizAnswers['plank']>[] = [
+  { value: '<30', label: '30초 미만' },
+  { value: '30-60', label: '30초~1분' },
+  { value: '60+', label: '1분 이상' },
+];
+
+const STEPS = ['goal', 'days', 'equip', 'push', 'pull', 'legs', 'core', 'result'] as const;
+
+function StepHeader({ title, sub, gap = 3 }: { title: string; sub?: ReactNode; gap?: number }) {
+  return (
+    <>
+      <Typography variant="h5" gutterBottom>
+        {title}
+      </Typography>
+      {sub && (
+        <Typography color="text.secondary" sx={{ mb: gap }}>
+          {sub}
+        </Typography>
+      )}
+    </>
+  );
+}
+
+function YesNo({ label, value, onChange, sx }: { label: string; value?: boolean; onChange: (v: boolean) => void; sx?: ToggleButtonGroupProps['sx'] }) {
+  return (
+    <>
+      <Typography sx={{ fontWeight: 600, mb: 1 }}>{label}</Typography>
+      <ToggleButtonGroup exclusive fullWidth value={value} onChange={(_, v) => v !== null && onChange(v)} color="primary" sx={sx}>
+        <ToggleButton value={true}>있어요</ToggleButton>
+        <ToggleButton value={false}>없어요</ToggleButton>
+      </ToggleButtonGroup>
+    </>
+  );
+}
+
 export default function Onboarding() {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
@@ -50,13 +107,13 @@ export default function Onboarding() {
   const [parallel, setParallel] = useState<boolean>();
   const [q, setQ] = useState<Partial<QuizAnswers>>({});
 
-  const steps = ['goal', 'days', 'equip', 'push', 'pull', 'legs', 'core', 'result'] as const;
-  const cur = steps[step];
-  const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
+  const cur = STEPS[step];
+  const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
   const pickAndNext = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
     setTimeout(next, 180);
   };
+  const pickAnswer = <K extends keyof QuizAnswers>(key: K) => pickAndNext((v: QuizAnswers[K]) => setQ({ ...q, [key]: v }));
 
   const answers: QuizAnswers = {
     pushups: q.pushups ?? '0',
@@ -90,32 +147,22 @@ export default function Onboarding() {
 
   return (
     <Box sx={{ p: 2, pt: 'calc(16px + env(safe-area-inset-top))', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <LinearProgress variant="determinate" value={((step + 1) / steps.length) * 100} sx={{ borderRadius: 4, height: 6, mb: 3 }} />
+      <LinearProgress variant="determinate" value={((step + 1) / STEPS.length) * 100} sx={{ borderRadius: 4, height: 6, mb: 3 }} />
 
       <Box sx={{ flex: 1 }}>
         {cur === 'goal' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              어떤 목표로 운동하나요?
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-              목표에 맞게 휴식 시간과 구성을 조정해요.
-            </Typography>
+            <StepHeader title="어떤 목표로 운동하나요?" sub="목표에 맞게 휴식 시간과 구성을 조정해요." />
             <Choice options={GOALS} value={goal} onPick={pickAndNext(setGoal)} />
           </>
         )}
 
         {cur === 'days' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              언제, 얼마나 운동할까요?
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              주 3회를 추천해요. 운동한 다음 날은 쉬는 게 좋아요.
-            </Typography>
+            <StepHeader title="언제, 얼마나 운동할까요?" sub="주 3회를 추천해요. 운동한 다음 날은 쉬는 게 좋아요." gap={2} />
             <Typography sx={{ fontWeight: 600, mb: 1 }}>운동 요일</Typography>
             <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 1 }}>
-              {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+              {DAY_ORDER.map((d) => (
                 <Chip
                   key={d}
                   label={DAY_LABELS[d]}
@@ -137,63 +184,24 @@ export default function Onboarding() {
 
         {cur === 'equip' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              쓸 수 있는 장비가 있나요?
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-              없어도 괜찮아요. 장비 없이 할 수 있는 동작으로 바꿔 드려요.
-            </Typography>
-            <Typography sx={{ fontWeight: 600, mb: 1 }}>철봉 (문틀 철봉, 놀이터 철봉 포함)</Typography>
-            <ToggleButtonGroup exclusive fullWidth value={bar} onChange={(_, v) => v !== null && setBar(v)} color="primary" sx={{ mb: 3 }}>
-              <ToggleButton value={true}>있어요</ToggleButton>
-              <ToggleButton value={false}>없어요</ToggleButton>
-            </ToggleButtonGroup>
-            <Typography sx={{ fontWeight: 600, mb: 1 }}>평행봉 또는 딥스 스탠드</Typography>
-            <ToggleButtonGroup exclusive fullWidth value={parallel} onChange={(_, v) => v !== null && setParallel(v)} color="primary">
-              <ToggleButton value={true}>있어요</ToggleButton>
-              <ToggleButton value={false}>없어요</ToggleButton>
-            </ToggleButtonGroup>
+            <StepHeader title="쓸 수 있는 장비가 있나요?" sub="없어도 괜찮아요. 장비 없이 할 수 있는 동작으로 바꿔 드려요." />
+            <YesNo label="철봉 (문틀 철봉, 놀이터 철봉 포함)" value={bar} onChange={setBar} sx={{ mb: 3 }} />
+            <YesNo label="평행봉 또는 딥스 스탠드" value={parallel} onChange={setParallel} />
           </>
         )}
 
         {cur === 'push' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              바닥 푸시업을 쉬지 않고 몇 개 할 수 있나요?
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 3 }}>
-              가슴이 바닥 가까이 내려가는 정확한 자세 기준이에요.
-            </Typography>
-            <Choice
-              value={q.pushups}
-              onPick={pickAndNext((v: QuizAnswers['pushups']) => setQ({ ...q, pushups: v }))}
-              options={[
-                { value: '0', label: '아직 못 해요' },
-                { value: '1-5', label: '1~5개' },
-                { value: '6-15', label: '6~15개' },
-                { value: '16-30', label: '16~30개' },
-                { value: '30+', label: '30개 이상' },
-              ]}
-            />
+            <StepHeader title="바닥 푸시업을 쉬지 않고 몇 개 할 수 있나요?" sub="가슴이 바닥 가까이 내려가는 정확한 자세 기준이에요." />
+            <Choice options={PUSHUP_OPTIONS} value={q.pushups} onPick={pickAnswer('pushups')} />
           </>
         )}
 
         {cur === 'pull' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              {bar ? '턱걸이(풀업)를 몇 개 할 수 있나요?' : '당기기 운동'}
-            </Typography>
+            <StepHeader title={bar ? '턱걸이(풀업)를 몇 개 할 수 있나요?' : '당기기 운동'} />
             {bar ? (
-              <Choice
-                value={q.pullups}
-                onPick={pickAndNext((v: QuizAnswers['pullups']) => setQ({ ...q, pullups: v }))}
-                options={[
-                  { value: '0', label: '아직 못 해요' },
-                  { value: '1-3', label: '1~3개' },
-                  { value: '4-8', label: '4~8개' },
-                  { value: '9+', label: '9개 이상' },
-                ]}
-              />
+              <Choice options={PULLUP_OPTIONS} value={q.pullups} onPick={pickAnswer('pullups')} />
             ) : (
               <Typography color="text.secondary">
                 철봉이 없어서 엎드려 Y-T-W 레이즈와 테이블 로우로 등 운동을 할게요. 나중에 철봉이 생기면 설정에서 바꿀 수 있어요. 문틀 철봉 하나만 있어도 훨씬 많은 동작을 할 수 있어요.
@@ -204,47 +212,21 @@ export default function Onboarding() {
 
         {cur === 'legs' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              맨몸 스쿼트를 연속으로 몇 개 할 수 있나요?
-            </Typography>
-            <Choice
-              value={q.squats}
-              onPick={pickAndNext((v: QuizAnswers['squats']) => setQ({ ...q, squats: v }))}
-              options={[
-                { value: '<10', label: '10개 미만' },
-                { value: '10-25', label: '10~25개' },
-                { value: '25-50', label: '25~50개' },
-                { value: '50+', label: '50개 이상' },
-              ]}
-            />
+            <StepHeader title="맨몸 스쿼트를 연속으로 몇 개 할 수 있나요?" />
+            <Choice options={SQUAT_OPTIONS} value={q.squats} onPick={pickAnswer('squats')} />
           </>
         )}
 
         {cur === 'core' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              플랭크를 얼마나 버틸 수 있나요?
-            </Typography>
-            <Choice
-              value={q.plank}
-              onPick={pickAndNext((v: QuizAnswers['plank']) => setQ({ ...q, plank: v }))}
-              options={[
-                { value: '<30', label: '30초 미만' },
-                { value: '30-60', label: '30초~1분' },
-                { value: '60+', label: '1분 이상' },
-              ]}
-            />
+            <StepHeader title="플랭크를 얼마나 버틸 수 있나요?" />
+            <Choice options={PLANK_OPTIONS} value={q.plank} onPick={pickAnswer('plank')} />
           </>
         )}
 
         {cur === 'result' && (
           <>
-            <Typography variant="h5" gutterBottom>
-              맞춤 프로그램이 준비됐어요
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              주 {days.length}회 · {minutes}분 · 모든 세트에서 목표 최댓값을 채우면 다음 단계로 자동으로 올라가요.
-            </Typography>
+            <StepHeader title="맞춤 프로그램이 준비됐어요" sub={<>주 {days.length}회 · {minutes}분 · 모든 세트에서 목표 최댓값을 채우면 다음 단계로 자동으로 올라가요.</>} gap={2} />
             <Stack spacing={1}>
               {PROGRESSIONS.map((p) => {
                 const ex = currentExercise(p.id, levels, profile);
